@@ -8,6 +8,10 @@
  * * COPYRIGHT © 2026 KARAN. ALL RIGHTS RESERVED.
  * ========================================================
  */
+import dns from 'dns';
+
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+dns.setDefaultResultOrder('ipv4first');
 import { app } from './app.js'
 import { connectDB } from './config/db.js'
 import { env } from './config/env.js'
