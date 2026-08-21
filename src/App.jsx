@@ -11,7 +11,8 @@ import { useMemo, useState, useEffect, useRef } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import './App.css'
 
-const CHAT_API_URL = 'http://localhost:5000/api/chat'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000'
+const CHAT_API_URL = `${API_BASE_URL}/api/chat`
 
 const aiProviders = {
   local: {
@@ -102,7 +103,7 @@ function App() {
   useEffect(() => {
     async function checkSession() {
       try {
-        const response = await fetch('http://localhost:5000/api/auth/me', {
+        const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
         })
@@ -123,7 +124,7 @@ function App() {
 
   async function login(email, password) {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -142,7 +143,7 @@ function App() {
 
   async function signUp(userDetails) {
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
+      const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -165,7 +166,7 @@ function App() {
 
   async function logout() {
     try {
-      await fetch('http://localhost:5000/api/auth/logout', {
+      await fetch(`${API_BASE_URL}/api/auth/logout`, {
         method: 'POST',
         credentials: 'include',
       })
@@ -498,7 +499,7 @@ function DashboardPage({ user, onLogout }) {
       }
 
       try {
-        const healthResponse = await fetch('http://localhost:5000/health')
+        const healthResponse = await fetch(`${API_BASE_URL}/health`)
         if (healthResponse.ok) {
           nextStatus.backend = 'online'
           nextStatus.database = 'connected'
@@ -508,7 +509,7 @@ function DashboardPage({ user, onLogout }) {
       }
 
       try {
-        const providerResponse = await fetch('http://localhost:5000/api/chat/health')
+        const providerResponse = await fetch(`${API_BASE_URL}/api/chat/health`)
         if (providerResponse.ok) {
           nextStatus.providers = 'ready'
         }
@@ -876,7 +877,7 @@ function ChatPage({ user, onLogout }) {
   async function handleTranslate(index, text, targetLang) {
     setTranslatingIndex(index)
     try {
-      const response = await fetch('http://localhost:5000/api/chat/translate', {
+      const response = await fetch(`${API_BASE_URL}/api/chat/translate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text, targetLanguage: targetLang }),
@@ -911,7 +912,7 @@ function ChatPage({ user, onLogout }) {
     setPlayingMessageId(index)
 
     try {
-      const response = await fetch('http://localhost:5000/api/chat/tts', {
+      const response = await fetch(`${API_BASE_URL}/api/chat/tts`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1008,7 +1009,7 @@ function ChatPage({ user, onLogout }) {
     setIsSending(true)
     setErrorMessage('')
     try {
-      const response = await fetch('http://localhost:5000/api/chat/stt', {
+      const response = await fetch(`${API_BASE_URL}/api/chat/stt`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ audio: base64Audio, mimeType }),

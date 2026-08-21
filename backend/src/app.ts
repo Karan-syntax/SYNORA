@@ -12,6 +12,10 @@ export const app = express()
 
 const allowedOrigins = new Set([
   env.CLIENT_ORIGIN,
+  ...env.ALLOWED_ORIGINS
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   'http://localhost:5173',
   'http://localhost:5174',
   'http://127.0.0.1:5173',
@@ -22,7 +26,11 @@ app.use(helmet())
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.has(origin) ||
+        /^https:\/\/.*\.vercel\.app$/i.test(origin)
+      ) {
         callback(null, true)
         return
       }
