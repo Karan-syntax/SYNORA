@@ -23,8 +23,8 @@ const aiProviders = {
   },
   groq: {
     label: 'Groq',
-    models: ['llama-3.1-8b-instant'],
-    defaultModel: 'llama-3.1-8b-instant',
+    models: ['openai/gpt-oss-20b'],
+    defaultModel: 'openai/gpt-oss-20b',
     thinkingText: 'Groq is thinking...',
     placeholder: 'Message Groq...',
   },
@@ -654,7 +654,7 @@ function ChatPage({ user, onLogout }) {
   const [isSending, setIsSending] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [selectedProvider, setSelectedProvider] = useState('groq')
-  const [selectedModel, setSelectedModel] = useState('llama-3.1-8b-instant')
+  const [selectedModel, setSelectedModel] = useState('openai/gpt-oss-20b')
   const [dailyCredits, setDailyCredits] = useState(() => getFreshDailyCredits())
   const [sarvamSettings, setSarvamSettings] = useState({
     speaker: 'aditya',

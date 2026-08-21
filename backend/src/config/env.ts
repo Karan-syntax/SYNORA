@@ -12,7 +12,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
   GROQ_API_KEY: z.string().optional(),
-  GROQ_MODEL: z.string().default('llama-3.1-8b-instant'),
+  GROQ_MODEL: z.string().default('openai/gpt-oss-20b'),
   SARVAM_API_KEY: z.string().optional(),
   SARVAM_MODEL: z.string().default('sarvam-30b'),
   OLLAMA_CHAT_URL: z.url().default('http://localhost:11434/api/chat'),

@@ -31,7 +31,14 @@ export class GroqProvider implements AiProvider {
       throw new ApiError(500, 'Groq API key is not configured')
     }
 
-    const model = request.model || env.GROQ_MODEL
+    const requestedModel = request.model?.trim() || env.GROQ_MODEL || 'openai/gpt-oss-20b'
+    const fallbackModel = env.GROQ_MODEL || 'openai/gpt-oss-20b'
+    const response = await this.sendChatRequest(requestedModel, fallbackModel, request)
+
+    return this.parseResponse(response, requestedModel)
+  }
+
+  private async sendChatRequest(model: string, fallbackModel: string, request: AiChatRequest): Promise<Response> {
     const response = await retryOnce(() => fetchWithTimeout('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -48,7 +55,18 @@ export class GroqProvider implements AiProvider {
       }),
     }))
 
-    return this.parseResponse(response, model)
+    if (!response.ok) {
+      const errorText = await response.text()
+      const isModelLookupError = response.status === 404 || /model.*not.*found|invalid.*model|unknown.*model/i.test(errorText)
+
+      if (isModelLookupError && model !== fallbackModel) {
+        return this.sendChatRequest(fallbackModel, fallbackModel, request)
+      }
+
+      throw new ApiError(502, `Groq responded with ${response.status}: ${errorText.slice(0, 200)}`)
+    }
+
+    return response
   }
 
   private async parseResponse(response: Response, model: string): Promise<AiChatResult> {
